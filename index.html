@@ -1,0 +1,80 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Interior AI — Home</title>
+  <link href="style.css" rel="stylesheet">
+</head>
+<body>
+  <div class="header">
+    <div class="brand"><div class="logo">IA</div><div><div style="font-weight:700">Interior AI</div><div style="font-size:13px;color:var(--muted)">Pastel theme • Student project</div></div></div>
+    <div class="nav">
+      <a href="index.html" class="active">Home</a>
+      <a href="design.html">AI Design</a>
+      <a href="image.html">AI Image</a>
+      <a href="palette.html">Palette</a>
+      <a href="budget.html">Budget</a>
+      <a href="saved.html">Saved</a>
+      <a href="about.html">About</a>
+    </div>
+  </div>
+
+  <div class="container">
+    <div style="display:flex;gap:18px;align-items:center;justify-content:space-between">
+      <div>
+        <h1 style="margin:6px 0 0 0">Welcome to Interior AI</h1>
+        <p style="margin:6px 0 0 0;color:var(--muted)">A full-featured AI interior designer — generate designs, palettes, images, and budget estimates.</p>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+        <button onclick="setApiKeyPrompt()" class="ghost" style="font-size:12px;padding:6px 12px" title="Set AI key for real AI generation">⚙️ Settings</button>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <h3>AI Design Generator</h3>
+        <p>Generate comprehensive interior design plans with layouts, furniture recommendations, color palettes, and lighting plans.</p>
+        <div style="height:14px"></div>
+        <a href="design.html"><button>Open Design Generator</button></a>
+      </div>
+
+      <div class="card">
+        <h3>AI Image Generator</h3>
+        <p>Create visual references for your interior design concepts using AI-powered image generation.</p>
+        <div style="height:14px"></div>
+        <a href="image.html"><button>Open Image Generator</button></a>
+      </div>
+
+      <div class="card">
+        <h3>Color Palette</h3>
+        <p>Generate harmonious color palettes tailored to your room type and design style with AI assistance.</p>
+        <div style="height:14px"></div>
+        <a href="palette.html"><button>Open Palette Generator</button></a>
+      </div>
+
+      <div class="card">
+        <h3>Budget Estimator</h3>
+        <p>Get AI-powered cost estimates for furniture and decor items with detailed breakdowns in INR.</p>
+        <div style="height:14px"></div>
+        <a href="budget.html"><button>Open Budget Tool</button></a>
+      </div>
+
+      <div class="card">
+        <h3>Saved Projects</h3>
+        <p>Manage your saved designs, load previous projects, and export them as JSON files.</p>
+        <div style="height:14px"></div>
+        <a href="saved.html"><button>View Saved Projects</button></a>
+      </div>
+
+      <div class="card">
+        <h3>About</h3>
+        <p>Learn more about this project, setup instructions, and how to use all features effectively.</p>
+        <div style="height:14px"></div>
+        <a href="about.html"><button>View About</button></a>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

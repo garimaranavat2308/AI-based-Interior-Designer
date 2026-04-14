@@ -1,0 +1,133 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Palette</title>
+  <link href="style.css" rel="stylesheet">
+</head>
+<body>
+  <div class="header">
+    <div class="brand"><div class="logo">IA</div><div><div style="font-weight:700">Interior AI</div><div style="font-size:13px;color:var(--muted)">Color Palette</div></div></div>
+    <div class="nav">
+      <a href="index.html">Home</a>
+      <a href="design.html">AI Design</a>
+      <a href="image.html">AI Image</a>
+      <a href="palette.html" class="active">Palette</a>
+      <a href="budget.html">Budget</a>
+      <a href="saved.html">Saved</a>
+      <a href="about.html">About</a>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="card">
+      <h3>AI Color Palette Generator</h3>
+      <p class="small">Generate harmonious color palettes for your interior design project.</p>
+
+      <div style="display:flex;gap:12px;margin-top:18px;flex-wrap:wrap">
+        <select id="styleSelect" style="flex:1;min-width:150px">
+          <option>Modern</option>
+          <option>Minimalist</option>
+          <option>Bohemian</option>
+          <option>Scandinavian</option>
+          <option>Industrial</option>
+          <option>Traditional</option>
+          <option>Contemporary</option>
+        </select>
+
+        <select id="roomSelect" style="flex:1;min-width:150px">
+          <option>Bedroom</option>
+          <option>Living Room</option>
+          <option>Kitchen</option>
+          <option>Bathroom</option>
+          <option>Balcony</option>
+          <option>Office</option>
+        </select>
+
+        <button id="generatePaletteBtn" class="primary">Generate Palette</button>
+        <button onclick="setApiKeyPrompt()" class="ghost" style="font-size:12px;padding:6px 12px" title="Set AI key">⚙️</button>
+      </div>
+
+      <div id="paletteResult" style="margin-top:24px">
+        <p style="color:var(--muted);text-align:center;padding:40px">No palette generated yet. Select a style and room type, then click Generate.</p>
+      </div>
+    </div>
+  </div>
+
+<script src="app.js"></script>
+<script>
+document.getElementById('generatePaletteBtn').addEventListener('click', async ()=>{
+  const style = document.getElementById('styleSelect').value;
+  const room = document.getElementById('roomSelect').value;
+  const resultDiv = document.getElementById('paletteResult');
+  
+  resultDiv.innerHTML = '<p style="text-align:center;padding:16px;font-size:13px"><span class="loading"></span> Generating palette...</p>';
+  
+  try {
+    const palette = await window.generatePalette(style, room);
+    
+    if (!palette || !palette.colors) {
+      throw new Error('Invalid palette response');
+    }
+    
+    resultDiv.innerHTML = `
+      <h4 style="margin-bottom:12px;font-size:15px">Generated Palette for ${room} (${style} Style)</h4>
+      <div class="palette-row" style="flex-wrap:wrap;gap:12px;margin-bottom:16px">
+        ${palette.colors.map((color, idx) => `
+          <div class="swatch" style="width:56px;height:56px;background:${color};position:relative;cursor:pointer" onclick="copyColor('${color}')" title="Click to copy">
+            <div style="position:absolute;bottom:3px;left:3px;right:3px;text-align:center;font-size:9px;font-weight:600;color:${parseInt(color.replace('#',''),16) > 0x888888 ? 'white' : 'black'};background:rgba(0,0,0,0.15);padding:2px;border-radius:3px">${palette.names?.[idx] || 'Color'}</div>
+          </div>
+        `).join('')}
+      </div>
+      <div style="background:#f8f8f8;padding:12px;border-radius:8px;margin-top:12px">
+        <h5 style="margin:0 0 10px 0;font-size:13px">Color Details:</h5>
+        <div style="display:grid;grid-template-columns:repeat(auto-fit, minmax(180px, 1fr));gap:10px">
+          ${palette.colors.map((color, idx) => `
+            <div style="padding:8px;background:white;border-radius:6px;border:1px solid #eee;transition:var(--transition);cursor:pointer" onmouseover="this.style.borderColor='var(--terracotta)';this.style.transform='translateY(-2px)'" onmouseout="this.style.borderColor='#eee';this.style.transform='translateY(0)'">
+              <div style="display:flex;align-items:center;gap:8px;margin-bottom:4px">
+                <div style="width:24px;height:24px;border-radius:5px;background:${color};border:1px solid rgba(0,0,0,0.1)"></div>
+                <div>
+                  <div style="font-weight:600;font-size:12px">${palette.names?.[idx] || `Color ${idx + 1}`}</div>
+                  <div style="font-size:10px;color:var(--muted);font-family:monospace">${color}</div>
+                </div>
+              </div>
+              <div style="font-size:10px;color:var(--muted)">${palette.usage?.[idx] || 'Accent'}</div>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+      <div style="margin-top:12px;padding:10px;background:#e8f4f8;border-radius:6px;border-left:3px solid #4A90E2;font-size:12px">
+        <strong>Usage Tips:</strong>
+        <ul style="margin:6px 0 0 0;padding-left:18px;font-size:12px">
+          <li>Use the primary color for main walls and large surfaces</li>
+          <li>Apply secondary colors for furniture and accent pieces</li>
+          <li>Use accent colors sparingly for decorative elements</li>
+          <li>Click any color swatch to copy its hex code</li>
+        </ul>
+      </div>
+    `;
+  } catch(err) {
+    console.error(err);
+    let errorMsg = err.message || 'Please try again.';
+    if (errorMsg.includes('key') || errorMsg.includes('API_KEY') || errorMsg.includes('Invalid')) {
+      errorMsg += ' Click the ⚙️ button to set your AI key.';
+    }
+    resultDiv.innerHTML = `<p style="color:#d32f2f;text-align:center;padding:16px;font-size:13px">Failed to generate palette. ${errorMsg}</p>`;
+  }
+});
+
+function copyColor(color) {
+  navigator.clipboard.writeText(color).then(() => {
+    const msg = document.createElement('div');
+    msg.textContent = `Copied ${color}!`;
+    msg.style.cssText = 'position:fixed;top:20px;right:20px;background:#4CAF50;color:white;padding:12px 20px;border-radius:8px;z-index:1000;box-shadow:0 4px 12px rgba(0,0,0,0.2)';
+    document.body.appendChild(msg);
+    setTimeout(() => msg.remove(), 2000);
+  }).catch(() => {
+    alert(`Color: ${color}`);
+  });
+}
+</script>
+</body>
+</html>
+

@@ -1,0 +1,146 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Budget</title>
+  <link href="style.css" rel="stylesheet">
+</head>
+<body>
+  <div class="header">
+    <div class="brand"><div class="logo">IA</div><div><div style="font-weight:700">Interior AI</div><div style="font-size:13px;color:var(--muted)">Budget</div></div></div>
+    <div class="nav">
+      <a href="index.html">Home</a>
+      <a href="design.html">AI Design</a>
+      <a href="image.html">AI Image</a>
+      <a href="palette.html">Palette</a>
+      <a href="budget.html" class="active">Budget</a>
+      <a href="saved.html">Saved</a>
+      <a href="about.html">About</a>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="card">
+      <h3>Budget Estimator</h3>
+      <p class="small">Add items and let AI produce rough cost estimates in INR.</p>
+
+      <div id="itemContainer"></div>
+
+      <div style="display:flex;gap:10px;margin-top:12px">
+        <input id="itemNameInput" placeholder="Item (sofa, table...)">
+        <input id="itemQtyInput" placeholder="Qty" style="width:100px">
+        <button id="addItemBtn" class="primary">Add</button>
+      </div>
+
+      <div style="margin-top:12px;display:flex;gap:10px;align-items:center">
+        <button id="estimateBtn" class="primary">Estimate Cost</button>
+        <button onclick="setApiKeyPrompt()" class="ghost" style="font-size:12px;padding:6px 12px" title="Set AI key">⚙️</button>
+      </div>
+
+      <div id="budgetResult" class="result" style="min-height:100px;margin-top:12px">
+        <p style="color:var(--muted);text-align:center;padding:20px">No estimate yet. Add items and click Estimate Cost.</p>
+      </div>
+    </div>
+  </div>
+
+<script src="app.js"></script>
+<script>
+let items = [];
+function renderItems(){
+  const c = document.getElementById('itemContainer'); c.innerHTML='';
+  items.forEach((it, idx)=>{
+    const row = document.createElement('div'); row.style.display='flex';row.style.justifyContent='space-between';row.style.alignItems='center';row.style.marginTop='8px';
+    row.innerHTML = `<div>${it.qty} x ${it.name}</div><div><button data-idx="${idx}" class="ghost">Delete</button></div>`;
+    row.querySelector('button').onclick = ()=>{ items.splice(idx,1); renderItems(); };
+    c.appendChild(row);
+  });
+}
+function addItem() {
+  const name = document.getElementById('itemNameInput').value.trim();
+  const qty = parseInt(document.getElementById('itemQtyInput').value) || 1;
+  if(!name) return alert('Enter item name');
+  items.push({name, qty});
+  document.getElementById('itemNameInput').value='';
+  document.getElementById('itemQtyInput').value='';
+  document.getElementById('itemNameInput').focus();
+  renderItems();
+}
+
+document.getElementById('addItemBtn').addEventListener('click', addItem);
+
+// Enter key support
+document.getElementById('itemNameInput').addEventListener('keypress', (e)=>{
+  if(e.key === 'Enter') {
+    e.preventDefault();
+    addItem();
+  }
+});
+
+document.getElementById('itemQtyInput').addEventListener('keypress', (e)=>{
+  if(e.key === 'Enter') {
+    e.preventDefault();
+    addItem();
+  }
+});
+document.getElementById('estimateBtn').addEventListener('click', async ()=>{
+  if(items.length===0) return alert('Add items first');
+  const resultDiv = document.getElementById('budgetResult');
+      resultDiv.innerHTML = '<p style="text-align:center;padding:16px;font-size:13px"><span class="loading"></span> Estimating costs...</p>';
+  try{
+    const r = await window.aiKit.geminiEstimate(items);
+    if(r.parsed){
+      const p = r.parsed;
+      resultDiv.innerHTML = `
+        <h4 style="margin-bottom:12px;font-size:15px">Budget Estimate</h4>
+        <div style="margin-bottom:16px">
+          <h5 style="margin:0 0 8px 0;font-size:13px">Item Breakdown:</h5>
+          <div style="display:grid;gap:8px">
+            ${p.items.map(it => `
+              <div style="display:flex;justify-content:space-between;align-items:center;padding:10px;background:#f8f8f8;border-radius:6px;border-left:3px solid var(--terracotta);transition:var(--transition);cursor:pointer" onmouseover="this.style.background='#f0f0f0'" onmouseout="this.style.background='#f8f8f8'">
+                <div>
+                  <div style="font-weight:600;font-size:13px">${it.qty}x ${it.name}</div>
+                  <div style="font-size:11px;color:var(--muted)">Range: ₹${it.range.low.toLocaleString('en-IN')} - ₹${it.range.high.toLocaleString('en-IN')}</div>
+                </div>
+                <div style="text-align:right">
+                  <div style="font-weight:700;font-size:15px;color:var(--terracotta)">₹${it.totalPrice.toLocaleString('en-IN')}</div>
+                  <div style="font-size:10px;color:var(--muted)">₹${it.unitPrice.toLocaleString('en-IN')} each</div>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+        <div style="background:linear-gradient(135deg, var(--peach), var(--beige));padding:16px;border-radius:10px;margin-top:16px">
+          <div style="display:flex;justify-content:space-between;margin-bottom:6px;font-size:13px">
+            <span>Subtotal:</span>
+            <span style="font-weight:600">₹${p.subtotal.toLocaleString('en-IN')}</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;margin-bottom:6px;font-size:13px">
+            <span>Tax (18%):</span>
+            <span style="font-weight:600">₹${p.tax.toLocaleString('en-IN')}</span>
+          </div>
+          <div style="display:flex;justify-content:space-between;margin-top:10px;padding-top:10px;border-top:2px solid rgba(91,70,54,0.2)">
+            <span style="font-weight:700;font-size:15px">Total:</span>
+            <span style="font-weight:700;font-size:16px;color:var(--terracotta)">₹${p.total.toLocaleString('en-IN')}</span>
+          </div>
+          <div style="margin-top:10px;padding-top:10px;border-top:1px solid rgba(91,70,54,0.1)">
+            <div style="font-size:11px;color:var(--muted);margin-bottom:3px">Estimated Range:</div>
+            <div style="font-weight:600;font-size:13px">₹${p.range.low.toLocaleString('en-IN')} - ₹${p.range.high.toLocaleString('en-IN')}</div>
+          </div>
+        </div>
+        ${p.suggestions ? `<div style="margin-top:12px;padding:10px;background:#e8f4f8;border-radius:6px;border-left:3px solid #4A90E2;font-size:12px"><strong>Suggestions:</strong> ${p.suggestions}</div>` : ''}
+      `;
+    } else {
+      resultDiv.innerHTML = `<div style="white-space:pre-wrap;line-height:1.6">${r.raw}</div>`;
+    }
+  }catch(e){
+    console.error(e);
+    let errorMsg = e.message || 'Please try again.';
+    if (errorMsg.includes('key') || errorMsg.includes('API_KEY') || errorMsg.includes('Invalid')) {
+      errorMsg += ' Click the ⚙️ button to set your AI key.';
+    }
+    resultDiv.innerHTML = `<p style="color:#d32f2f;text-align:center;padding:16px;font-size:13px">Estimate failed. ${errorMsg}</p>`;
+  }
+});
+</script>
+</body>
+</html>

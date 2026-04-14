@@ -1,0 +1,154 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Saved</title>
+  <link href="style.css" rel="stylesheet">
+</head>
+<body>
+  <div class="header">
+    <div class="brand"><div class="logo">IA</div><div><div style="font-weight:700">Interior AI</div><div style="font-size:13px;color:var(--muted)">Saved Projects</div></div></div>
+    <div class="nav">
+      <a href="index.html">Home</a>
+      <a href="design.html">AI Design</a>
+      <a href="image.html">AI Image</a>
+      <a href="palette.html">Palette</a>
+      <a href="budget.html">Budget</a>
+      <a href="saved.html" class="active">Saved</a>
+      <a href="about.html">About</a>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="card">
+      <h3>Saved Projects</h3>
+      <div id="savedListBox"></div>
+      <div style="margin-top:20px;display:flex;gap:12px;flex-wrap:wrap">
+        <button onclick="downloadAll()" class="primary">Download All Projects (JSON)</button>
+        <button onclick="clearAll()" class="ghost" style="color:#d32f2f;border-color:#d32f2f">Clear All Projects</button>
+      </div>
+    </div>
+  </div>
+
+<script src="app.js"></script>
+<script>
+function refreshSaved(){
+  const box = document.getElementById('savedListBox');
+  const all = window.aiKit.loadAllProjects();
+  box.innerHTML = '';
+  
+  const keys = Object.keys(all);
+  if(keys.length === 0) {
+    box.innerHTML = '<p style="text-align:center;padding:40px;color:var(--muted)">No saved projects yet. Create a design and save it to see it here.</p>';
+    return;
+  }
+  
+  keys.forEach(k=>{
+    const p = all[k];
+    const el = document.createElement('div'); 
+    el.style.borderTop='2px solid #f3e9e2'; 
+    el.style.padding='16px 0';
+    el.style.transition='var(--transition)';
+    
+    const savedDate = p.savedAt || p.createdAt || 'Unknown date';
+    const dateStr = savedDate !== 'Unknown date' ? new Date(savedDate).toLocaleDateString() : savedDate;
+    
+    el.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:start;gap:16px;flex-wrap:wrap">
+        <div style="flex:1;min-width:200px">
+          <h4 style="margin:0 0 8px 0;color:var(--text)">${k}</h4>
+          <div style="color:var(--muted);font-size:13px;margin-bottom:8px">
+            ${p.room || 'Room'} • ${p.style || 'Style'} • ${p.size || 'Size'}
+          </div>
+          <div style="color:var(--muted);font-size:12px">Saved: ${dateStr}</div>
+          ${p.images && p.images.length > 0 ? `<div style="margin-top:8px;font-size:12px;color:var(--terracotta)">${p.images.length} image(s)</div>` : ''}
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="small" onclick='loadProject("${k}")'>Load</button>
+          <button class="small ghost" onclick='delProject("${k}")'>Delete</button>
+          <button class="small ghost" onclick='exportProject("${k}")'>Export</button>
+        </div>
+      </div>
+    `;
+    
+    el.addEventListener('mouseenter', () => {
+      el.style.background = '#fafafa';
+      el.style.paddingLeft = '8px';
+      el.style.paddingRight = '8px';
+      el.style.marginLeft = '-8px';
+      el.style.marginRight = '-8px';
+      el.style.borderRadius = '8px';
+    });
+    
+    el.addEventListener('mouseleave', () => {
+      el.style.background = 'transparent';
+      el.style.paddingLeft = '0';
+      el.style.paddingRight = '0';
+      el.style.marginLeft = '0';
+      el.style.marginRight = '0';
+      el.style.borderRadius = '0';
+    });
+    
+    box.appendChild(el);
+  });
+}
+function loadProject(k){
+  const all = window.aiKit.loadAllProjects();
+  const p = all[k];
+  if(!p) {
+    alert('Project not found');
+    refreshSaved();
+    return;
+  }
+  
+  // Store active project and redirect to design page
+  localStorage.setItem('ai_active', JSON.stringify({...p, name: k}));
+  
+  // Show loading message
+  const btn = event.target;
+  const originalText = btn.textContent;
+  btn.textContent = 'Loading...';
+  btn.disabled = true;
+  
+  setTimeout(() => {
+    window.location.href = 'design.html';
+  }, 300);
+}
+function delProject(k){ 
+  if(confirm(`Are you sure you want to delete "${k}"?\n\nThis action cannot be undone.`)){ 
+    window.aiKit.deleteProject(k); 
+    refreshSaved(); 
+  } 
+}
+function exportProject(k){
+  const all = window.aiKit.loadAllProjects();
+  const blob = new Blob([JSON.stringify(all[k],null,2)], {type:'application/json'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = k + '.json'; a.click();
+}
+function downloadAll(){
+  const all = window.aiKit.loadAllProjects();
+  if(Object.keys(all).length === 0) {
+    alert('No projects to download.');
+    return;
+  }
+  const blob = new Blob([JSON.stringify(all,null,2)], {type:'application/json'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'all_projects.json'; a.click();
+}
+
+function clearAll() {
+  const all = window.aiKit.loadAllProjects();
+  if(Object.keys(all).length === 0) {
+    alert('No projects to clear.');
+    return;
+  }
+  if(confirm('⚠️ WARNING: This will delete ALL saved projects!\n\nThis action cannot be undone. Are you absolutely sure?')) {
+    localStorage.removeItem('ai_projects');
+    refreshSaved();
+    alert('All projects cleared.');
+  }
+}
+
+refreshSaved();
+</script>
+</body>
+</html>

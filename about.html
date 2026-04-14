@@ -1,0 +1,76 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>About</title>
+  <link href="style.css" rel="stylesheet">
+</head>
+<body>
+  <div class="header">
+    <div class="brand"><div class="logo">IA</div><div><div style="font-weight:700">Interior AI</div><div style="font-size:13px;color:var(--muted)">About</div></div></div>
+    <div class="nav">
+      <a href="index.html">Home</a>
+      <a href="design.html">AI Design</a>
+      <a href="image.html">AI Image</a>
+      <a href="palette.html">Palette</a>
+      <a href="budget.html">Budget</a>
+      <a href="saved.html">Saved</a>
+      <a href="about.html" class="active">About</a>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="card">
+      <h3>About this Project</h3>
+      <p class="small">Student: Garima</p>
+      <p>This is a 3rd-year project demonstrating a generative-AI-powered Interior Design dashboard. It uses AI for text and image generation, and localStorage for saving projects.</p>
+
+      <h4>Features</h4>
+      <ul>
+        <li>AI-driven design plans, palettes and images.</li>
+        <li>Budget estimator.</li>
+        <li>Save, load and export projects.</li>
+        <li>Pastel peach aesthetic with clean UX.</li>
+      </ul>
+
+      <h4>How to Run</h4>
+      <ol>
+        <li><strong>For Real AI (Recommended):</strong>
+          <ul style="margin-top:8px">
+            <li>Install Node.js from <a href="https://nodejs.org/" target="_blank">nodejs.org</a></li>
+            <li>Open terminal in project folder and run: <code>npm install</code></li>
+            <li>Then run: <code>npm start</code></li>
+            <li>Open <code>http://localhost:3000/index.html</code> in browser</li>
+            <li>Set your API key using the ⚙️ button</li>
+          </ul>
+        </li>
+        <li><strong>For Demo Mode:</strong>
+          <ul style="margin-top:8px">
+            <li>Simply double-click <code>index.html</code> to open in browser</li>
+            <li>Works without server, but uses demo mode (no real AI)</li>
+          </ul>
+        </li>
+        <li><strong>Get API Key:</strong> Free key from <a href="https://aistudio.google.com/app/apikey" target="_blank">Google AI Studio</a></li>
+      </ol>
+      
+      <div style="margin-top:16px;padding:12px;background:#fff3cd;border-radius:8px;border-left:3px solid #ffc107;font-size:12px">
+        <strong>Note:</strong> Browsers block direct API calls. The proxy server (npm start) is needed for real AI generation. Without it, the app works in demo mode.
+      </div>
+      
+      <h4>Features Overview</h4>
+      <ul>
+        <li><strong>AI Design Generator:</strong> Create detailed interior design plans with furniture, colors, and layout suggestions.</li>
+        <li><strong>Image Generator:</strong> Generate visual references for your design concepts.</li>
+        <li><strong>Color Palette:</strong> Get AI-generated harmonious color schemes for any room and style.</li>
+        <li><strong>Budget Estimator:</strong> Calculate estimated costs for furniture and decor items in INR.</li>
+        <li><strong>Project Management:</strong> Save, load, and export your designs for future reference.</li>
+      </ul>
+
+      <h4>Viva Tips</h4>
+      <p>Be ready to explain prompt design, why we used localStorage, how the UI is structured, and security trade-offs (why a real app must hide keys on a backend).</p>
+    </div>
+  </div>
+
+<script src="app.js"></script>
+</body>
+</html>

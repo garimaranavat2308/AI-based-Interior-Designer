@@ -1,0 +1,98 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>AI Image</title>
+  <link href="style.css" rel="stylesheet">
+</head>
+<body>
+  <div class="header">
+    <div class="brand"><div class="logo">IA</div><div><div style="font-weight:700">Interior AI</div><div style="font-size:13px;color:var(--muted)">AI Image</div></div></div>
+    <div class="nav">
+      <a href="index.html">Home</a>
+      <a href="design.html">AI Design</a>
+      <a href="image.html" class="active">AI Image</a>
+      <a href="palette.html">Palette</a>
+      <a href="budget.html">Budget</a>
+      <a href="saved.html">Saved</a>
+      <a href="about.html">About</a>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="card">
+      <h3>AI Image Generator</h3>
+      <p class="small">Describe the visual style and generate a room image.</p>
+      <input id="imagePrompt" placeholder="e.g. modern bedroom, warm lighting, wooden floor, minimalist furniture" onkeypress="if(event.key==='Enter') document.getElementById('genImgBtn').click()">
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <button id="genImgBtn" class="primary">Generate Image</button>
+        <button id="saveImgProject" class="ghost">Save to Project</button>
+        <button onclick="setApiKeyPrompt()" class="ghost" style="font-size:12px;padding:6px 12px" title="Set AI key">⚙️</button>
+      </div>
+      <div style="margin-top:16px">
+        <div id="imageLoading" style="display:none;text-align:center;padding:40px;color:var(--muted)">
+          <div class="loading" style="margin:0 auto 12px"></div>
+          <p>Generating image...</p>
+        </div>
+        <img id="generatedImg" style="width:100%;max-width:800px;border-radius:12px;display:none;box-shadow:0 8px 24px rgba(0,0,0,0.1);margin:0 auto" />
+      </div>
+    </div>
+  </div>
+
+<script src="app.js"></script>
+<script>
+document.getElementById('genImgBtn').addEventListener('click', async ()=>{
+  const prompt = document.getElementById('imagePrompt').value.trim();
+  if(!prompt) return alert("Please enter a description for the image");
+  
+  const img = document.getElementById('generatedImg');
+  const loading = document.getElementById('imageLoading');
+  
+  img.style.display = 'none';
+  loading.style.display = 'block';
+  
+  try{
+    const url = await window.aiKit.geminiGenerateImage(prompt);
+    img.onload = () => {
+      loading.style.display = 'none';
+      img.style.display = 'block';
+    };
+    img.onerror = () => {
+      loading.style.display = 'none';
+      alert("Failed to load image. Please try again.");
+    };
+    img.src = url;
+  }catch(err){
+    console.error(err);
+    loading.style.display = 'none';
+    alert("Image generation failed. " + (err.message || "Please check your connection and try again."));
+  }
+});
+
+document.getElementById('saveImgProject').addEventListener('click', ()=>{
+  const img = document.getElementById('generatedImg');
+  if(!img.src || img.style.display === 'none') {
+    return alert("No image to save. Generate an image first.");
+  }
+  
+  const stored = window.aiKit.loadAllProjects();
+  const keys = Object.keys(stored);
+  if(keys.length === 0) {
+    return alert("No saved project found. Please save a design project first, then add the image.");
+  }
+  
+  const projectName = keys.length === 1 ? keys[0] : 
+    prompt(`Found ${keys.length} projects. Enter project name to add image to:\n\n${keys.join('\n')}`, keys[0]);
+  
+  if(!projectName || !stored[projectName]) {
+    return;
+  }
+  
+  stored[projectName].images = stored[projectName].images || [];
+  stored[projectName].images.unshift(img.src);
+  localStorage.setItem('ai_projects', JSON.stringify(stored));
+  alert(`Image added to project: "${projectName}"`);
+});
+</script>
+</body>
+</html>
